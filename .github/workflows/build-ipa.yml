@@ -1,0 +1,41 @@
+# Compila la app en un Mac de GitHub y deja un .ipa sin firmar para sideloading.
+name: Compilar IPA
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compilar sin firma
+        run: |
+          xcodebuild -version
+          xcodebuild -project DescubreMapa.xcodeproj -target DescubreMapa \
+            -configuration Release -sdk iphoneos \
+            SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
+
+      - name: Empaquetar .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/DescubreMapa.app Payload/
+          zip -qry DescubreMapa-sin-firmar.ipa Payload
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: DescubreMapa-sin-firmar.ipa
+          archive: false
+          if-no-files-found: error
