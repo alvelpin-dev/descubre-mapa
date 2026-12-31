@@ -41,10 +41,10 @@ precondition(ExploredGrid.origin(ofBlock: key) == (Double(8000 * ExploredGrid.bl
 
 // Planificador
 typealias Planner = DestinationPlanner
-precondition(Planner.averageSpeed(of: []) == 16)
-precondition(Planner.averageSpeed(of: [(2_000, 1_800)]) == 16, "un paseo a pie no cuenta")
-precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (2_000, 1_800)]) - 20) < 0.001)
-precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (60_000, 3_600)]) - 20) < 0.001, "el coche no cuenta")
+precondition(Planner.averageSpeed(of: []) == nil)
+precondition(Planner.averageSpeed(of: [(2_000, 1_800)]) == nil, "un paseo a pie no cuenta")
+precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (2_000, 1_800)])! - 20) < 0.001)
+precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (60_000, 3_600)])! - 20) < 0.001, "el coche no cuenta")
 // Rutas reales medidas en Apple Maps el 2026-12-31
 precondition(!Planner.isCarRoute(meters: 37_000, seconds: 123 * 60, hasHighways: false), "Soria-Almazán en bici")
 precondition(Planner.isCarRoute(meters: 45_900, seconds: 40 * 60, hasHighways: false), "Soria-Almazán en coche")
@@ -52,6 +52,12 @@ precondition(Planner.isCarRoute(meters: 15_800, seconds: 60 * 60, hasHighways: t
 precondition(abs(Planner.radius(roundTrip: 27_000, detours: []) - 10_000) < 0.001)
 precondition(abs(Planner.radius(roundTrip: 30_000, detours: [1.2, 1.5, 9]) - 10_000) < 0.001, "usa la mediana")
 precondition(Planner.fits(oneWay: 12_750, roundTrip: 30_000) && Planner.fits(oneWay: 17_250, roundTrip: 30_000))
+// 1 h a 20 km/h = 20 km en total = 10 de ida: se divide entre 2 una sola vez.
+let hour = Planner.roundTrip(minutes: 60, speed: 20)
+precondition(hour == 20_000)
+precondition(abs(Planner.radius(roundTrip: hour, detours: []) * Planner.defaultDetour - 10_000) < 0.001)
+precondition(Planner.fits(oneWay: 10_000, roundTrip: hour))
+precondition(!Planner.fits(oneWay: 5_000, roundTrip: hour) && !Planner.fits(oneWay: 20_000, roundTrip: hour))
 precondition(!Planner.fits(oneWay: 12_700, roundTrip: 30_000) && !Planner.fits(oneWay: 17_300, roundTrip: 30_000))
 
 var east = ExploredGrid()

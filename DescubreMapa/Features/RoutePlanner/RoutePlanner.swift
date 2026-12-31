@@ -12,16 +12,52 @@ final class RoutePlanner {
         var id: Self { self }
     }
 
+    enum Pace: String, CaseIterable, Identifiable {
+        case own = "Mi media"
+        case easy = "Paseo"
+        case normal = "Normal"
+        case fast = "Rápido"
+
+        var id: Self { self }
+    }
+
     var unit = Unit.kilometers
     var kilometers = 30.0
     var minutes = 90.0
+    var pace = Pace.normal
     var selected: RouteSuggestion?
+    private(set) var ownSpeed: Double?     // km/h; nil sin historial
     private(set) var suggestions: [RouteSuggestion] = []
-    private(set) var speed = DestinationPlanner.defaultSpeed    // km/h
     private(set) var isPlanning = false
     private(set) var message: String?
 
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var hasLoadedPace = false
+
+    /// Sin historial no se ofrece «Mi media».
+    var paces: [Pace] { ownSpeed == nil ? [.easy, .normal, .fast] : Pace.allCases }
+
+    var speed: Double {     // km/h
+        switch pace {
+        case .own: ownSpeed ?? 20
+        case .easy: 15
+        case .normal: 20
+        case .fast: 25
+        }
+    }
+
+    /// Metros en total, ida y vuelta.
+    var roundTrip: Double {
+        unit == .kilometers ? kilometers * 1000 : DestinationPlanner.roundTrip(minutes: minutes, speed: speed)
+    }
+
+    /// La primera vez propone la media real; después respeta lo que se haya elegido.
+    func loadPace(from session: RideSession) {
+        ownSpeed = session.averageSpeed()
+        if !hasLoadedPace, ownSpeed != nil { pace = .own }
+        if ownSpeed == nil, pace == .own { pace = .normal }
+        hasLoadedPace = true
+    }
 
     func plan(with session: RideSession) {
         cancel()
@@ -32,14 +68,14 @@ final class RoutePlanner {
             return
         }
         isPlanning = true
-        speed = session.averageSpeed()
-        let meters = (unit == .kilometers ? kilometers : minutes / 60 * speed) * 1000
+        let meters = roundTrip
+        let speed = speed
         task = Task {
             var found: [RouteSuggestion] = []
             var problem: String?
             if let origin = await session.currentLocation() {
                 do {
-                    found = try await RouteService.suggest(from: origin.coordinate, roundTrip: meters,
+                    found = try await RouteService.suggest(from: origin.coordinate, roundTrip: meters, speed: speed,
                                                            grid: session.store.realGrid)
                     if found.isEmpty {
                         problem = "No he encontrado rutas nuevas de esa distancia. Prueba con más."

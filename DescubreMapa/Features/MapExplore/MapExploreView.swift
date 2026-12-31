@@ -43,9 +43,12 @@ struct MapExploreView: View {
 
     private func chosen(_ route: RouteSuggestion) -> some View {
         HStack {
-            Label(route.place.name, systemImage: "flag.fill").lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Label(route.place.name, systemImage: "flag.fill").lineLimit(1)
+                Text(route.summary).font(.footnote.bold().monospacedDigit())
+            }
             Spacer()
-            Button("Quitar ruta") { planner.selected = nil }
+            Button("Quitar") { planner.selected = nil }
         }
         .font(.callout)
         .padding(10)

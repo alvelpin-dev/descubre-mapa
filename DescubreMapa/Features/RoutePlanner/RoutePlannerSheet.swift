@@ -32,7 +32,7 @@ struct RoutePlannerSheet: View {
                         planner.selected = suggestion
                         dismiss()
                     } label: {
-                        RouteCard(suggestion: suggestion, speed: planner.speed)
+                        RouteCard(suggestion: suggestion)
                     }
                     .buttonStyle(.plain)
                 }
@@ -44,6 +44,7 @@ struct RoutePlannerSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .onAppear { planner.loadPace(from: session) }
         .onDisappear { planner.cancel() }
     }
 
@@ -63,6 +64,14 @@ struct RoutePlannerSheet: View {
                 Slider(value: $planner.minutes, in: 20...360, step: 10) { Text("Minutos") }
                     .accessibilityValue("\(Int(planner.minutes)) minutos")
             }
+
+            Picker("Ritmo", selection: $planner.pace) {
+                ForEach(planner.paces) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            Text("A \(Int(planner.speed.rounded())) km/h: unos \(Int((planner.roundTrip / 2000).rounded())) km de ida y \(Int((planner.roundTrip / 1000).rounded())) km en total, ~\(Int((planner.roundTrip / 1000 / planner.speed * 60).rounded())) min")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
         .disabled(planner.isPlanning)
     }
@@ -70,15 +79,14 @@ struct RoutePlannerSheet: View {
 
 private struct RouteCard: View {
     let suggestion: RouteSuggestion
-    let speed: Double
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(suggestion.place.name, systemImage: suggestion.place.filter.symbol).font(.headline)
             Text(suggestion.place.kind).font(.subheadline).foregroundStyle(.secondary)
+            Text(suggestion.summary).font(.callout.bold().monospacedDigit())
             HStack {
-                Text("\((suggestion.roundTrip / 1000).formatted(.number.precision(.fractionLength(1)))) km")
-                Text("≈ \(Int(suggestion.roundTrip / 1000 / speed * 60)) min a \(Int(speed.rounded())) km/h")
+                Text("A \(Int(suggestion.speed.rounded())) km/h")
                 Spacer()
                 Text("\(suggestion.newFraction.formatted(.percent.precision(.fractionLength(0)))) nuevo")
                     .bold()

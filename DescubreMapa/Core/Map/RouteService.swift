@@ -6,8 +6,16 @@ struct RouteSuggestion: Identifiable {
     let roundTrip: Double       // metros
     let newFraction: Double     // 0...1
     let isWalking: Bool
+    let speed: Double           // km/h con que se planificó
 
     var id: String { place.id }
+
+    /// «10 km ida · 20 km total · ~60 min»
+    var summary: String {
+        let format = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
+        let minutes = Int((roundTrip / 1000 / speed * 60).rounded())
+        return "\((roundTrip / 2000).formatted(format)) km ida · \((roundTrip / 1000).formatted(format)) km total · ~\(minutes) min"
+    }
 }
 
 @MainActor
@@ -15,7 +23,7 @@ enum RouteService {
     private static let maxRequests = 24
 
     /// Hasta 3 destinos, uno por rumbo, ordenados por ruta nueva.
-    static func suggest(from origin: CLLocationCoordinate2D, roundTrip: Double,
+    static func suggest(from origin: CLLocationCoordinate2D, roundTrip: Double, speed: Double,
                         grid: ExploredGrid) async throws -> [RouteSuggestion] {
         let center = MKMapPoint(origin)
         let scale = MKMapPointsPerMeterAtLatitude(origin.latitude)
@@ -89,7 +97,8 @@ enum RouteService {
                                              polyline: best.route.polyline,
                                              roundTrip: best.route.distance * 2,
                                              newFraction: best.new,
-                                             isWalking: isWalking))
+                                             isWalking: isWalking,
+                                             speed: speed))
             } catch {
                 // Un fallo suelto se tolera; dos, o el límite de Apple, no.
                 lastFailure = error

@@ -2,21 +2,25 @@
 import Foundation
 
 enum DestinationPlanner {
-    static let defaultSpeed = 16.0      // km/h sin historial
     static let defaultDetour = 1.35     // metros de ruta por metro en línea recta
     static let tolerance = 0.15
 
-    /// Velocidad media en km/h. No cuentan los paseos a pie (< 8) ni los trayectos en coche (> 35).
-    static func averageSpeed(of rides: [(meters: Double, seconds: Double)]) -> Double {
+    /// Velocidad media en km/h; nil con menos de 10 minutos de historial. No cuentan los paseos a pie (< 8) ni los trayectos en coche (> 35).
+    static func averageSpeed(of rides: [(meters: Double, seconds: Double)]) -> Double? {
         let cycling = rides.filter { $0.seconds > 0 && (8...35).contains($0.meters / $0.seconds * 3.6) }
         let seconds = cycling.reduce(0) { $0 + $1.seconds }
-        guard seconds >= 600 else { return defaultSpeed }
+        guard seconds >= 600 else { return nil }
         return cycling.reduce(0) { $0 + $1.meters } / seconds * 3.6
     }
 
     /// Ruta de coche según lo que tarda Apple en hacerla. Las ciclistas salen a 15-17 km/h.
     static func isCarRoute(meters: Double, seconds: Double, hasHighways: Bool) -> Bool {
         hasHighways || meters > seconds * 28 / 3.6
+    }
+
+    /// Metros en total, ida y vuelta, que caben en ese tiempo.
+    static func roundTrip(minutes: Double, speed: Double) -> Double {
+        minutes / 60 * speed * 1000
     }
 
     /// Distancia en línea recta al destino. Usa la mediana de los rodeos ya medidos.

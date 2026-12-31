@@ -131,8 +131,8 @@ final class RideSession {
         await location.current()
     }
 
-    /// km/h según las salidas guardadas.
-    func averageSpeed() -> Double {
+    /// km/h según las salidas guardadas; nil sin historial suficiente.
+    func averageSpeed() -> Double? {
         let rides = (try? context.fetch(FetchDescriptor<RouteRecord>())) ?? []
         return DestinationPlanner.averageSpeed(of: rides.map { ($0.distance, $0.movingTime) })
     }

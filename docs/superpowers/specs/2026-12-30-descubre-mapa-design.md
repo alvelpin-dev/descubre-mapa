@@ -17,11 +17,11 @@ Subcelda ≈ 29 m (desplazamiento de bits sobre `MKMapPoint`); bloque = 64×64 s
 Sin `#Unique` ni `#Index` (exigen iOS 18).
 
 ## Algoritmo de 3 destinos
-1. Minutos → km con la velocidad media del usuario (16 km/h sin historial). Los km son ida y vuelta por el mismo camino. Radio = km / 2 / 1,35.
+1. Minutos → km con el ritmo elegido: media del usuario (si hay historial), Paseo 15, Normal 20 (por defecto) o Rápido 25 km/h. Los km son ida y vuelta por el mismo camino. Radio = km / 2 / 1,35.
 2. Sin red: 12 rumbos, quedarse con los 6 menos explorados.
 3. Búsqueda de POIs de MapKit alrededor del final de cada rumbo.
 4. Descartar POIs con una subcelda explorada a < ~100 m. Rumbo sin POI → «Zona sin explorar».
-5. Ruta ciclista con alternativas; elegir la de más celdas nuevas; válida si ida y vuelta ≈ pedido ±15 %. Apple etiqueta las rutas ciclistas como `.automobile`, así que el coche se detecta por autopistas o > 28 km/h (distancia / `expectedTravelTime`); entonces, usar a pie. El tiempo mostrado sale siempre de la velocidad media del usuario.
+5. Ruta ciclista con alternativas; elegir la de más celdas nuevas; válida si ida y vuelta ≈ pedido ±15 %. Apple etiqueta las rutas ciclistas como `.automobile`, así que el coche se detecta por autopistas o > 28 km/h (distancia / `expectedTravelTime`); entonces, usar a pie. El tiempo mostrado sale siempre del ritmo elegido.
 6. El rodeo se ajusta con lo medido en cada ruta. Si faltan destinos, se prueban los otros 6 rumbos, una sola vez.
 7. 3 tarjetas ordenadas por % de ruta nueva. Si salen menos, mostrarlas y sugerir más km.
 
