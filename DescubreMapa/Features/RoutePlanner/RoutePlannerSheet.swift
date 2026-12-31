@@ -78,7 +78,7 @@ private struct RouteCard: View {
             Text(suggestion.place.kind).font(.subheadline).foregroundStyle(.secondary)
             HStack {
                 Text("\((suggestion.roundTrip / 1000).formatted(.number.precision(.fractionLength(1)))) km")
-                Text("≈ \(Int(suggestion.roundTrip / 1000 / speed * 60)) min")
+                Text("≈ \(Int(suggestion.roundTrip / 1000 / speed * 60)) min a \(Int(speed.rounded())) km/h")
                 Spacer()
                 Text("\(suggestion.newFraction.formatted(.percent.precision(.fractionLength(0)))) nuevo")
                     .bold()

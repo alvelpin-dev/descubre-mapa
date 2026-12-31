@@ -57,13 +57,18 @@ enum RouteService {
                 var routes = try await calculate(from: origin, to: destination, by: transport)
                 var isWalking = transport == .walking
                 if !isWalking {
-                    // Donde no hay rutas ciclistas, Apple puede devolver una de coche.
-                    let gotCar = routes.contains { $0.transportType == .automobile }
-                    routes.removeAll { $0.transportType == .automobile }
+                    // `transportType` no sirve: Apple etiqueta como `.automobile` también las ciclistas.
+                    let received = routes.count
+                    routes.removeAll {
+                        DestinationPlanner.isCarRoute(meters: $0.distance, seconds: $0.expectedTravelTime,
+                                                      hasHighways: $0.hasHighways)
+                    }
+                    let gotCar = routes.count < received
                     if !routes.isEmpty {
                         cyclingWorks = true
-                    } else if !cyclingWorks, requests < maxRequests {
-                        if gotCar { transport = .walking }
+                    } else if gotCar || !cyclingWorks, requests < maxRequests {
+                        // Sin cobertura ciclista en la zona, el resto se pide ya a pie.
+                        if gotCar, !cyclingWorks { transport = .walking }
                         requests += 1
                         isWalking = true
                         routes = try await calculate(from: origin, to: destination, by: .walking)

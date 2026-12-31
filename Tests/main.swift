@@ -44,6 +44,11 @@ typealias Planner = DestinationPlanner
 precondition(Planner.averageSpeed(of: []) == 16)
 precondition(Planner.averageSpeed(of: [(2_000, 1_800)]) == 16, "un paseo a pie no cuenta")
 precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (2_000, 1_800)]) - 20) < 0.001)
+precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (60_000, 3_600)]) - 20) < 0.001, "el coche no cuenta")
+// Rutas reales medidas en Apple Maps el 2026-12-31
+precondition(!Planner.isCarRoute(meters: 37_000, seconds: 123 * 60, hasHighways: false), "Soria-Almazán en bici")
+precondition(Planner.isCarRoute(meters: 45_900, seconds: 40 * 60, hasHighways: false), "Soria-Almazán en coche")
+precondition(Planner.isCarRoute(meters: 15_800, seconds: 60 * 60, hasHighways: true), "con autopista, siempre coche")
 precondition(abs(Planner.radius(roundTrip: 27_000, detours: []) - 10_000) < 0.001)
 precondition(abs(Planner.radius(roundTrip: 30_000, detours: [1.2, 1.5, 9]) - 10_000) < 0.001, "usa la mediana")
 precondition(Planner.fits(oneWay: 12_750, roundTrip: 30_000) && Planner.fits(oneWay: 17_250, roundTrip: 30_000))

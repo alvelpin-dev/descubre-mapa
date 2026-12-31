@@ -182,7 +182,8 @@ final class RideSession {
             let meters = fix.distance(from: last)
             let seconds = fix.timestamp.timeIntervalSince(last.timestamp)
             telemetry.distance += meters
-            if seconds > 0, seconds < 60, meters / seconds > 0.8 { movingTime += seconds }
+            // Sin tope de segundos: un hueco del GPS sumaría metros sin tiempo e inflaría la media.
+            if seconds > 0, meters / seconds > 0.8 { movingTime += seconds }
         }
         lastLocation = fix
         telemetry.speed = max(0, fix.speed) * 3.6
