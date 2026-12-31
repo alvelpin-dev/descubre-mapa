@@ -122,6 +122,10 @@ final class RideSession {
                                   pointsPerMeter: MKMapPointsPerMeterAtLatitude(center.latitude)))
     }
 
+    func distance(to place: Place) -> CLLocationDistance? {
+        location.lastKnown?.distance(from: CLLocation(latitude: place.latitude, longitude: place.longitude))
+    }
+
     private func load() {
         do {
             var grid = ExploredGrid()

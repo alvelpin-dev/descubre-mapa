@@ -3,7 +3,7 @@ import MapKit
 /// Cuadrícula en memoria, compartida entre el hilo principal y los hilos de dibujo.
 final class ExploredStore: @unchecked Sendable {
     /// Bloques a redibujar (nil = todo). Se llama en el hilo principal.
-    var onChange: ((Set<Int>?) -> Void)?
+    var onChange: (@MainActor (Set<Int>?) -> Void)?
 
     private let lock = NSLock()
     private var real = ExploredGrid()
@@ -13,20 +13,26 @@ final class ExploredStore: @unchecked Sendable {
         lock.withLock { (test ?? real).blocks }
     }
 
-    func replace(with grid: ExploredGrid) {
+    @MainActor func replace(with grid: ExploredGrid) {
         lock.withLock { real = grid }
         onChange?(nil)
     }
 
-    func showTest(_ grid: ExploredGrid?) {
+    @MainActor func showTest(_ grid: ExploredGrid?) {
         lock.withLock { test = grid }
         onChange?(nil)
     }
 
-    func mark(x: Double, y: Double) -> Set<Int> {
+    @MainActor func mark(x: Double, y: Double) -> Set<Int> {
         let (changed, isVisible) = lock.withLock { (real.mark(x: x, y: y), test == nil) }
         if isVisible, !changed.isEmpty { onChange?(changed) }
         return changed
+    }
+
+    /// Siempre sobre lo real, aunque se estén viendo los datos de prueba.
+    func isExplored(_ coordinate: CLLocationCoordinate2D) -> Bool {
+        let point = MKMapPoint(coordinate)
+        return lock.withLock { real.isExplored(nearX: point.x, y: point.y) }
     }
 
     func data(forBlock key: Int) -> Data? {

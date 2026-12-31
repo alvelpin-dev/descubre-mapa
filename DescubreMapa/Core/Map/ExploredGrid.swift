@@ -79,6 +79,15 @@ struct ExploredGrid {
         return mask.rows[cellY & 63] & (1 << (cellX & 63)) != 0
     }
 
+    /// Hay algo explorado a 3 subceldas o menos (≈ 100 m) del punto.
+    func isExplored(nearX x: Double, y: Double) -> Bool {
+        let cellX = Int(x) / Self.cellSize
+        let cellY = Int(y) / Self.cellSize
+        return (-3...3).contains { dy in
+            (-3...3).contains { dx in contains(cellX: cellX + dx, cellY: cellY + dy) }
+        }
+    }
+
     /// Esquina superior izquierda del bloque, en puntos de mapa.
     static func origin(ofBlock key: Int) -> (x: Double, y: Double) {
         (Double((key >> 14) * blockSize), Double((key & 0x3FFF) * blockSize))

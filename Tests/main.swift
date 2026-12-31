@@ -12,6 +12,11 @@ precondition(total(grid) == 9, "cada punto marca 3x3")
 precondition(grid.mark(x: inside, y: inside).isEmpty, "repetir no cambia nada")
 precondition(total(grid, factor: 8) >= 1 && total(grid, factor: 64) == 1)
 
+// Pintado hasta la subcelda +1; se considera cerca hasta 3 más allá.
+let step = Double(ExploredGrid.cellSize)
+precondition(grid.isExplored(nearX: inside + 4 * step, y: inside), "a 3 subceldas cuenta")
+precondition(!grid.isExplored(nearX: inside + 5 * step, y: inside), "a 4 subceldas no cuenta")
+
 var corner = ExploredGrid()
 let edge = Double(ExploredGrid.blockSize * 10)
 precondition(corner.mark(x: edge, y: edge).count == 4, "una esquina toca 4 bloques")

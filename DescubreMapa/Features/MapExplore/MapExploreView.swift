@@ -2,20 +2,51 @@ import SwiftUI
 
 struct MapExploreView: View {
     let session: RideSession
+    @State private var finder = PlaceFinder()
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        ExploredMapView(store: session.store)
+        ExploredMapView(store: session.store, finder: finder,
+                        places: finder.places, selected: finder.selected)
             .ignoresSafeArea()
             .overlay(alignment: .top) {
                 VStack(spacing: 8) {
                     if session.isRecording { TelemetryPanel(telemetry: session.telemetry) }
+                    search
                     if session.isShowingTestData { FrameRateLabel() }
                     warnings
                 }
                 .padding(.horizontal)
             }
             .overlay(alignment: .bottom) { controls }
+            .onChange(of: finder.filter) { finder.filterChanged() }
+            .sheet(item: $finder.selected) { place in
+                PlaceDetailSheet(place: place,
+                                 isExplored: session.store.isExplored(place.coordinate),
+                                 distance: session.distance(to: place))
+            }
+    }
+
+    private var search: some View {
+        VStack(spacing: 8) {
+            Picker("Tipo de sitio", selection: $finder.filter) {
+                ForEach(POIFilter.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9))
+
+            Button {
+                finder.search()
+            } label: {
+                Label(finder.isSearching ? "Buscando…" : "Buscar en esta zona", systemImage: "magnifyingglass")
+            }
+            .buttonStyle(.bordered)
+            .background(.regularMaterial, in: Capsule())
+            .buttonBorderShape(.capsule)
+            .disabled(finder.isSearching)
+
+            if let message = finder.message { warning(message) }
+        }
     }
 
     @ViewBuilder private var warnings: some View {
