@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 20
+    runs-on: macos-15-intel  # x64: evita la cola de los Mac arm64
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -39,3 +39,22 @@ jobs:
           path: DescubreMapa-sin-firmar.ipa
           archive: false
           if-no-files-found: error
+
+  # timeout-minutes no cuenta la espera en cola: esto cancela si el Mac no llega.
+  vigia-cola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Cancelar si el Mac no arranca en 30 minutos
+        run: |
+          for i in $(seq 60); do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" \
+              --jq '.jobs[] | select(.name=="ipa") | .status')
+            case "$estado" in in_progress|completed) exit 0 ;; esac
+            sleep 30
+          done
+          gh run cancel "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY"

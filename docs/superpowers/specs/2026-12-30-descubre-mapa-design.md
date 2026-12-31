@@ -36,4 +36,4 @@ Sin `#Unique` ni `#Index` (exigen iOS 18).
 Fuera de alcance: Overpass, navegación por voz, iCloud, exportar GPX.
 
 ## Entorno
-Sin Mac (Windows). Compila GitHub Actions (`macos-26`) → `.ipa` sin firmar → Sideloadly. No hay simulador ni depurador: las pruebas son en el iPhone, y la lógica pura (cuadrícula, filtro de destinos) se comprueba en el runner con `swiftc`.
+Sin Mac (Windows). Compila GitHub Actions (`macos-15-intel`) → `.ipa` sin firmar → Sideloadly. No hay simulador ni depurador: las pruebas son en el iPhone, y la lógica pura (cuadrícula, filtro de destinos) se comprueba en el runner con `swiftc`.
