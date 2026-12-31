@@ -28,6 +28,7 @@ final class RideSession {
 
     @ObservationIgnored private let context: ModelContext
     @ObservationIgnored private let location = LocationManager()
+    @ObservationIgnored private let activity = RideActivity()
     @ObservationIgnored private var cells: [Int: ExploredCell] = [:]
     @ObservationIgnored private var dirtyKeys: Set<Int> = []
     @ObservationIgnored private var ride: RouteRecord?
@@ -41,6 +42,7 @@ final class RideSession {
     init(context: ModelContext) {
         self.context = context
         load()
+        activity.removeLeftovers()
         location.onLocations = { [weak self] locations in
             locations.forEach { self?.handle($0) }
         }
@@ -51,7 +53,7 @@ final class RideSession {
         location.requestPermission()
     }
 
-    func start(toward place: Place? = nil) {
+    func start(on route: RouteSuggestion? = nil) {
         guard canRecord, !isRecording else { return }
         guard authorization == .authorizedWhenInUse || authorization == .authorizedAlways else {
             location.requestPermission()
@@ -60,7 +62,7 @@ final class RideSession {
         let now = Date()
         let newRide = RouteRecord(startedAt: now)
         context.insert(newRide)
-        newRide.destination = place.map(destination)
+        newRide.destination = (route?.place).map(destination)
         ride = newRide
         track = Data()
         movingTime = 0
@@ -71,11 +73,13 @@ final class RideSession {
         telemetry.startedAt = now
         isRecording = true
         location.start()
+        activity.start(at: now, destination: route?.place.name, plannedDistance: route?.roundTrip)
     }
 
     func stop() {
         guard isRecording else { return }
         location.stop()
+        activity.end()
         isRecording = false
         ride?.endedAt = Date()
         save()
@@ -183,6 +187,7 @@ final class RideSession {
         lastLocation = fix
         telemetry.speed = max(0, fix.speed) * 3.6
         telemetry.lastFix = Date()
+        activity.update(distance: telemetry.distance, speed: telemetry.speed)
 
         let coordinate = fix.coordinate
         append(Float32(coordinate.latitude).bitPattern)

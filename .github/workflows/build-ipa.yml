@@ -42,6 +42,12 @@ jobs:
         run: |
           mkdir Payload
           cp -R build/Release-iphoneos/DescubreMapa.app Payload/
+          # Sin la extensión dentro no hay Dynamic Island.
+          W=Payload/DescubreMapa.app/PlugIns/DescubreMapaWidget.appex
+          test -x $W/DescubreMapaWidget
+          test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw $W/Info.plist)" = com.apple.widgetkit-extension
+          test "$(plutil -extract CFBundleIdentifier raw $W/Info.plist)" = com.descubremapa.app.widget
+          test "$(plutil -extract NSSupportsLiveActivities raw Payload/DescubreMapa.app/Info.plist)" = true
           zip -qry DescubreMapa-sin-firmar.ipa Payload
 
       - uses: actions/upload-artifact@v7

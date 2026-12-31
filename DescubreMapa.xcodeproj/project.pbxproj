@@ -6,16 +6,42 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		D00000000000000000000011 /* DescubreMapaWidget.appex in Embed */ = {isa = PBXBuildFile; fileRef = D00000000000000000000010; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D00000000000000000000019 = {isa = PBXContainerItemProxy; containerPortal = D00000000000000000000009 /* Project object */; proxyType = 1; remoteGlobalIDString = D00000000000000000000014; remoteInfo = DescubreMapaWidget; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D00000000000000000000018 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D00000000000000000000011,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		D00000000000000000000010 /* DescubreMapaWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DescubreMapaWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D00000000000000000000001 /* DescubreMapa.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DescubreMapa.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D00000000000000000000002 /* DescubreMapa */ = {isa = PBXFileSystemSynchronizedRootGroup; path = DescubreMapa; sourceTree = "<group>"; };
+		D00000000000000000000013 /* DescubreMapaWidget */ = {isa = PBXFileSystemSynchronizedRootGroup; path = DescubreMapaWidget; sourceTree = "<group>"; };
+		D00000000000000000000012 /* Shared */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		D00000000000000000000003 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D00000000000000000000016 /* Frameworks (widget) */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -23,6 +49,8 @@
 			isa = PBXGroup;
 			children = (
 				D00000000000000000000002 /* DescubreMapa */,
+				D00000000000000000000013 /* DescubreMapaWidget */,
+				D00000000000000000000012 /* Shared */,
 				D00000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -31,6 +59,7 @@
 			isa = PBXGroup;
 			children = (
 				D00000000000000000000001 /* DescubreMapa.app */,
+				D00000000000000000000010 /* DescubreMapaWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -45,16 +74,39 @@
 				D00000000000000000000007 /* Sources */,
 				D00000000000000000000003 /* Frameworks */,
 				D00000000000000000000008 /* Resources */,
+				D00000000000000000000018 /* Embed Foundation Extensions */,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (
+				D0000000000000000000001A,
+			);
 			fileSystemSynchronizedGroups = (
 				D00000000000000000000002 /* DescubreMapa */,
+				D00000000000000000000012 /* Shared */,
 			);
 			name = DescubreMapa;
 			productName = DescubreMapa;
 			productReference = D00000000000000000000001 /* DescubreMapa.app */;
 			productType = "com.apple.product-type.application";
+		};
+		D00000000000000000000014 /* DescubreMapaWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D0000000000000000000001B;
+			buildPhases = (
+				D00000000000000000000015 /* Sources */,
+				D00000000000000000000016 /* Frameworks */,
+				D00000000000000000000017 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (
+				D00000000000000000000013 /* DescubreMapaWidget */,
+				D00000000000000000000012 /* Shared */,
+			);
+			name = DescubreMapaWidget;
+			productName = DescubreMapaWidget;
+			productReference = D00000000000000000000010 /* DescubreMapaWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -80,17 +132,24 @@
 			projectRoot = "";
 			targets = (
 				D00000000000000000000006 /* DescubreMapa */,
+				D00000000000000000000014 /* DescubreMapaWidget */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		D00000000000000000000008 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D00000000000000000000017 /* Resources (widget) */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		D00000000000000000000007 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		D00000000000000000000015 /* Sources (widget) */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D0000000000000000000001A = {isa = PBXTargetDependency; target = D00000000000000000000014; targetProxy = D00000000000000000000019; };
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D0000000000000000000000C /* Debug (proyecto) */ = {
@@ -155,6 +214,42 @@
 			};
 			name = Release;
 		};
+		D0000000000000000000001C /* Debug (widget) */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Descubre Mapa";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.descubremapa.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		D0000000000000000000001D /* Release (widget) */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Descubre Mapa";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.descubremapa.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -172,6 +267,15 @@
 			buildConfigurations = (
 				D0000000000000000000000E,
 				D0000000000000000000000F,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D0000000000000000000001B /* Widget */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D0000000000000000000001C,
+				D0000000000000000000001D,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

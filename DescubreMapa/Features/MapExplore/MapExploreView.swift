@@ -111,7 +111,7 @@ struct MapExploreView: View {
                     session.stop()
                     planner.selected = nil
                 } else {
-                    session.start(toward: planner.selected?.place)
+                    session.start(on: planner.selected)
                 }
             } label: {
                 Text(session.isRecording ? "Terminar salida" : "Iniciar salida")

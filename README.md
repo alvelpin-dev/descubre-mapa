@@ -8,6 +8,7 @@ Diseño: [docs/superpowers/specs/2026-12-30-descubre-mapa-design.md](docs/superp
 1. En GitHub, pestaña **Actions** → **Compilar IPA** → última ejecución en verde. Descarga `DescubreMapa-sin-firmar.ipa` (sección *Artifacts*).
 2. En el PC, instala [Sideloadly](https://sideloadly.io) y las versiones **web** de iTunes e iCloud (si tienes las de Microsoft Store, desinstálalas antes).
 3. Conecta el iPhone por USB, pulsa **Confiar** en el móvil, arrastra el `.ipa` a Sideloadly e inicia sesión con tu Apple ID.
+   No actives la opción de quitar extensiones: la Dynamic Island va en una.
 4. En el iPhone: **Ajustes → Privacidad y seguridad → Modo de desarrollador** (actívalo).
 5. **Ajustes → General → VPN y gestión de dispositivos** → confía en tu Apple ID.
 

@@ -31,9 +31,9 @@ Sin `#Unique` ni `#Index` (exigen iOS 18).
 1. **Mapa + GPS + pintado.** `LocationManager`, cuadrícula, overlay, Iniciar/Terminar, panel de telemetría (`@Observable` aparte). `pausesLocationUpdatesAutomatically = false`; solo se graba con salida iniciada. Hecho: pinta en vivo, persiste al reabrir, 60 fps con 5.000 km simulados.
 2. **POIs interactivos.** Búsqueda en zona visible, filtros, ficha con Look Around (castillos/monumentos por texto en iOS 17). Un sitio sale «Explorado» si hay zona pintada a ≈ 100 m (se calcula de la cuadrícula, no se guarda; cambio aprobado el 2026-12-31). `PointOfInterest` pasa a la Fase 3.
 3. **Planificador km/min.** Algoritmo, selector, 3 tarjetas, ruta en mapa. Hecho: pedir 30 km da rutas de 25,5–34,5 km.
-4. **Dynamic Island.** ActivityKit: compacta, expandida y bloqueo; actualiza cada 100 m. Hecho: avanza toda la salida con el iPhone bloqueado (máx. 8 h).
+4. **Dynamic Island.** ActivityKit: compacta, expandida y bloqueo; actualiza cada 100 m y al parar o arrancar. `Shared/` va en los dos targets. Hecho: avanza toda la salida con el iPhone bloqueado (máx. 8 h).
 
 Fuera de alcance: Overpass, navegación por voz, iCloud, exportar GPX.
 
 ## Entorno
-Sin Mac (Windows). Compila GitHub Actions (`macos-15-intel`) → `.ipa` sin firmar → Sideloadly. No hay simulador ni depurador: las pruebas son en el iPhone, y la lógica pura (cuadrícula, filtro de destinos) se comprueba en el runner con `swiftc`.
+Sin Mac (Windows). Compila GitHub Actions (`macos-15-intel`, Xcode 26.3) → `.ipa` sin firmar → Sideloadly. No hay simulador ni depurador: las pruebas son en el iPhone, y la lógica pura (cuadrícula, filtro de destinos) se comprueba en el runner con `swiftc`.
