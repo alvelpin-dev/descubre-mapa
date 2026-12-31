@@ -21,10 +21,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Comprobar la cuadrícula
+      - name: Comprobar la cuadrícula y el planificador
         run: |
           set -o pipefail
-          { swiftc -O DescubreMapa/Core/Map/ExploredGrid.swift Tests/main.swift -o grid_check && ./grid_check; } 2>&1 \
+          { swiftc -O DescubreMapa/Core/Map/ExploredGrid.swift DescubreMapa/Core/Map/DestinationPlanner.swift Tests/main.swift -o grid_check && ./grid_check; } 2>&1 \
             | tee check.log || { grep -E "error|failed" check.log | head -10 | sed 's/^/::error::/'; exit 1; }
 
       - name: Compilar sin firma

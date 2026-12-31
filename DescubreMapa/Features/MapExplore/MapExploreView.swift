@@ -3,15 +3,19 @@ import SwiftUI
 struct MapExploreView: View {
     let session: RideSession
     @State private var finder = PlaceFinder()
+    @State private var planner = RoutePlanner()
+    @State private var isPlannerOpen = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         ExploredMapView(store: session.store, finder: finder,
-                        places: finder.places, selected: finder.selected)
+                        places: places, selected: finder.selected,
+                        route: planner.selected?.polyline)
             .ignoresSafeArea()
             .overlay(alignment: .top) {
                 VStack(spacing: 8) {
                     if session.isRecording { TelemetryPanel(telemetry: session.telemetry) }
+                    if let route = planner.selected { chosen(route) }
                     search
                     if session.isShowingTestData { FrameRateLabel() }
                     warnings
@@ -20,11 +24,32 @@ struct MapExploreView: View {
             }
             .overlay(alignment: .bottom) { controls }
             .onChange(of: finder.filter) { finder.filterChanged() }
+            .sheet(isPresented: $isPlannerOpen) {
+                RoutePlannerSheet(planner: planner, session: session)
+            }
             .sheet(item: $finder.selected) { place in
                 PlaceDetailSheet(place: place,
                                  isExplored: session.store.isExplored(place.coordinate),
                                  distance: session.distance(to: place))
             }
+    }
+
+    /// Los sitios buscados y, si hay ruta, su destino.
+    private var places: [Place] {
+        guard let destination = planner.selected?.place, !finder.places.contains(where: { $0.id == destination.id })
+        else { return finder.places }
+        return finder.places + [destination]
+    }
+
+    private func chosen(_ route: RouteSuggestion) -> some View {
+        HStack {
+            Label(route.place.name, systemImage: "flag.fill").lineLimit(1)
+            Spacer()
+            Button("Quitar ruta") { planner.selected = nil }
+        }
+        .font(.callout)
+        .padding(10)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var search: some View {
@@ -71,8 +96,23 @@ struct MapExploreView: View {
 
     private var controls: some View {
         VStack(spacing: 10) {
+            if !session.isRecording {
+                Button {
+                    isPlannerOpen = true
+                } label: {
+                    Label("Planificar salida", systemImage: "map").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+            }
             Button {
-                session.isRecording ? session.stop() : session.start()
+                if session.isRecording {
+                    session.stop()
+                    planner.selected = nil
+                } else {
+                    session.start(toward: planner.selected?.place)
+                }
             } label: {
                 Text(session.isRecording ? "Terminar salida" : "Iniciar salida")
                     .font(.headline)

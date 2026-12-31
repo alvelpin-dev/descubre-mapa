@@ -13,6 +13,11 @@ final class ExploredStore: @unchecked Sendable {
         lock.withLock { (test ?? real).blocks }
     }
 
+    /// Copia de lo explorado de verdad, para planificar.
+    var realGrid: ExploredGrid {
+        lock.withLock { real }
+    }
+
     @MainActor func replace(with grid: ExploredGrid) {
         lock.withLock { real = grid }
         onChange?(nil)

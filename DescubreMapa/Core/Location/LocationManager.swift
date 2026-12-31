@@ -24,6 +24,25 @@ final class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.requestWhenInUseAuthorization()
     }
 
+    /// Posición reciente sin iniciar una salida; nil si no llega en unos 15 s.
+    @MainActor
+    func current() async -> CLLocation? {
+        if let recent { return recent }
+        manager.requestLocation()
+        for _ in 0..<30 {
+            try? await Task.sleep(for: .milliseconds(500))
+            if Task.isCancelled { return nil }
+            if let recent { return recent }
+        }
+        return nil
+    }
+
+    private var recent: CLLocation? {
+        manager.location.flatMap {
+            $0.timestamp.timeIntervalSinceNow > -60 && (0...200).contains($0.horizontalAccuracy) ? $0 : nil
+        }
+    }
+
     func start() {
         manager.allowsBackgroundLocationUpdates = true
         manager.startUpdatingLocation()

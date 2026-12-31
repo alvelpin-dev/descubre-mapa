@@ -19,6 +19,7 @@ struct ExploredMapView: UIViewRepresentable {
     // Como valores, para que SwiftUI llame a `updateUIView` cuando cambien.
     let places: [Place]
     let selected: Place?
+    let route: MKPolyline?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(store: store, finder: finder)
@@ -39,7 +40,7 @@ struct ExploredMapView: UIViewRepresentable {
         map.addSubview(button)
         NSLayoutConstraint.activate([
             button.trailingAnchor.constraint(equalTo: map.safeAreaLayoutGuide.trailingAnchor, constant: -12),
-            button.bottomAnchor.constraint(equalTo: map.safeAreaLayoutGuide.bottomAnchor, constant: -120),
+            button.bottomAnchor.constraint(equalTo: map.safeAreaLayoutGuide.bottomAnchor, constant: -180),
         ])
         return map
     }
@@ -47,6 +48,7 @@ struct ExploredMapView: UIViewRepresentable {
     // La telemetría no pasa por aquí: el overlay se invalida desde `ExploredStore`.
     func updateUIView(_ map: MKMapView, context: Context) {
         context.coordinator.show(places)
+        context.coordinator.show(route)
         if selected == nil {
             for case let annotation as PlaceAnnotation in map.selectedAnnotations {
                 map.deselectAnnotation(annotation, animated: true)
@@ -62,6 +64,7 @@ struct ExploredMapView: UIViewRepresentable {
         private let finder: PlaceFinder
         private let renderer: ExploredOverlayRenderer
         private var shown: [Place] = []
+        private var route: MKPolyline?
 
         init(store: ExploredStore, finder: PlaceFinder) {
             self.store = store
@@ -76,6 +79,18 @@ struct ExploredMapView: UIViewRepresentable {
             shown = places
             map.removeAnnotations(map.annotations.filter { $0 is PlaceAnnotation })
             map.addAnnotations(places.map(PlaceAnnotation.init))
+        }
+
+        func show(_ route: MKPolyline?) {
+            guard route !== self.route, let map else { return }
+            if let old = self.route { map.removeOverlay(old) }
+            self.route = route
+            guard let route else { return }
+            map.addOverlay(route, level: .aboveRoads)
+            // Márgenes para que los paneles no tapen la ruta.
+            map.setVisibleMapRect(route.boundingMapRect,
+                                  edgePadding: UIEdgeInsets(top: 220, left: 40, bottom: 220, right: 40),
+                                  animated: true)
         }
 
         private func redraw(_ keys: Set<Int>?) {
@@ -100,7 +115,14 @@ struct ExploredMapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-            overlay === self.overlay ? renderer : MKOverlayRenderer(overlay: overlay)
+            if overlay === self.overlay { return renderer }
+            guard let line = overlay as? MKPolyline else { return MKOverlayRenderer(overlay: overlay) }
+            let lineRenderer = MKPolylineRenderer(polyline: line)
+            lineRenderer.strokeColor = .systemBlue
+            lineRenderer.lineWidth = 5
+            lineRenderer.lineCap = .round
+            lineRenderer.lineJoin = .round
+            return lineRenderer
         }
 
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {

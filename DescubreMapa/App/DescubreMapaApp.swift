@@ -8,7 +8,7 @@ struct DescubreMapaApp: App {
     @State private var session: RideSession?
 
     init() {
-        let container = try? ModelContainer(for: ExploredCell.self, RouteRecord.self)
+        let container = try? ModelContainer(for: ExploredCell.self, RouteRecord.self, PointOfInterest.self)
         self.container = container
         _session = State(initialValue: container.map { RideSession(context: $0.mainContext) })
     }

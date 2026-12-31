@@ -1,4 +1,4 @@
-// Comprobación de la cuadrícula. CI: swiftc ExploredGrid.swift Tests/main.swift
+// Comprobación de la cuadrícula. CI: swiftc ExploredGrid.swift DestinationPlanner.swift Tests/main.swift
 import Foundation
 
 func total(_ grid: ExploredGrid, factor: Int = 1) -> Int {
@@ -39,4 +39,25 @@ precondition(BlockMask(data: Data(count: 10)) == nil)
 let key = ExploredGrid.blockKey(x: 8000, y: 6000)
 precondition(ExploredGrid.origin(ofBlock: key) == (Double(8000 * ExploredGrid.blockSize), Double(6000 * ExploredGrid.blockSize)))
 
-print("Cuadrícula correcta")
+// Planificador
+typealias Planner = DestinationPlanner
+precondition(Planner.averageSpeed(of: []) == 16)
+precondition(Planner.averageSpeed(of: [(2_000, 1_800)]) == 16, "un paseo a pie no cuenta")
+precondition(abs(Planner.averageSpeed(of: [(20_000, 3_600), (2_000, 1_800)]) - 20) < 0.001)
+precondition(abs(Planner.radius(roundTrip: 27_000, detours: []) - 10_000) < 0.001)
+precondition(abs(Planner.radius(roundTrip: 30_000, detours: [1.2, 1.5, 9]) - 10_000) < 0.001, "usa la mediana")
+precondition(Planner.fits(oneWay: 12_750, roundTrip: 30_000) && Planner.fits(oneWay: 17_250, roundTrip: 30_000))
+precondition(!Planner.fits(oneWay: 12_700, roundTrip: 30_000) && !Planner.fits(oneWay: 17_300, roundTrip: 30_000))
+
+var east = ExploredGrid()
+for index in 0...200 { east.mark(x: inside + Double(index) * step, y: inside) }
+let bearings = Planner.bearings(in: east, x: inside, y: inside, radius: 200 * step, offset: 0)
+precondition(bearings.count == 12 && abs(bearings[11] - .pi / 2) < 0.001, "el este, ya explorado, va el último")
+
+let known = (x: inside + 200 * step, y: inside)
+precondition(Planner.newFraction(of: [(inside, inside), known], in: east) == 0)
+let half = Planner.newFraction(of: [(inside, inside), (inside + 400 * step, inside)], in: east)
+precondition((0.48...0.52).contains(half), "la mitad es nueva")
+precondition(Planner.newFraction(of: [], in: east) == 0)
+
+print("Cuadrícula y planificador correctos")

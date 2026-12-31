@@ -50,6 +50,21 @@ struct Place: Identifiable, Equatable {
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
+
+    init(name: String, kind: String, filter: POIFilter, coordinate: CLLocationCoordinate2D) {
+        let point = MKMapPoint(coordinate)
+        let size = Double(ExploredGrid.cellSize)
+        id = "\(name)|\(Int(point.x / size))|\(Int(point.y / size))"
+        self.name = name
+        self.kind = kind
+        self.filter = filter
+        latitude = coordinate.latitude
+        longitude = coordinate.longitude
+    }
+
+    static func unexploredArea(at coordinate: CLLocationCoordinate2D) -> Place {
+        Place(name: "Zona sin explorar", kind: "Sin sitio de interés conocido", filter: .nature, coordinate: coordinate)
+    }
 }
 
 @MainActor
@@ -92,6 +107,21 @@ enum POIService {
         return Array(places.values)
     }
 
+    /// Naturaleza y cultura cerca de un punto, con una sola petición.
+    static func destinations(near center: CLLocationCoordinate2D, radius: CLLocationDistance) async throws -> [Place] {
+        let request = MKLocalPointsOfInterestRequest(center: center, radius: radius)
+        let nature = POIFilter.nature.categories
+        request.pointOfInterestFilter = MKPointOfInterestFilter(including: nature + POIFilter.culture.categories)
+        do {
+            return try await MKLocalSearch(request: request).start().mapItems.compactMap { item in
+                let isNature = item.pointOfInterestCategory.map(nature.contains) ?? false
+                return place(from: item, kind: nil, filter: isNature ? .nature : .culture)
+            }
+        } catch let error as MKError where error.code == .placemarkNotFound {
+            return []
+        }
+    }
+
     private static let unrelated: [MKPointOfInterestCategory] = [
         .restaurant, .cafe, .bakery, .brewery, .winery, .nightlife, .hotel, .store, .foodMarket,
         .school, .university, .parking, .publicTransport, .gasStation, .evCharger, .bank, .atm,
@@ -100,15 +130,8 @@ enum POIService {
 
     private static func place(from item: MKMapItem, kind: String?, filter: POIFilter) -> Place? {
         guard let name = item.name else { return nil }
-        let coordinate = item.placemark.coordinate
-        let point = MKMapPoint(coordinate)
-        let size = Double(ExploredGrid.cellSize)
-        return Place(id: "\(name)|\(Int(point.x / size))|\(Int(point.y / size))",
-                     name: name,
-                     kind: kind ?? title(of: item.pointOfInterestCategory),
-                     filter: filter,
-                     latitude: coordinate.latitude,
-                     longitude: coordinate.longitude)
+        return Place(name: name, kind: kind ?? title(of: item.pointOfInterestCategory),
+                     filter: filter, coordinate: item.placemark.coordinate)
     }
 
     private static func title(of category: MKPointOfInterestCategory?) -> String {

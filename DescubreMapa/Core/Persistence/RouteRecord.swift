@@ -11,6 +11,8 @@ final class RouteRecord {
     /// 12 bytes por punto: latitud y longitud (Float32) y segundo desde el inicio (UInt32).
     @Attribute(.externalStorage) var track: Data = Data()
 
+    var destination: PointOfInterest?
+
     init(startedAt: Date) {
         self.startedAt = startedAt
     }

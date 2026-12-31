@@ -12,7 +12,7 @@ Subcelda ≈ 29 m (desplazamiento de bits sobre `MKMapPoint`); bloque = 64×64 s
 
 - `ExploredCell`: `@Attribute(.unique) key: Int` ((bloqueX << 14) | bloqueY), `mask: Data`. Guardado cada 30 s buscando por clave y actualizando (no confiar en upsert).
 - `RouteRecord`: `startedAt`, `endedAt?` (nil = en curso o cortada; se cierra al reabrir), `distance`, `movingTime`, `@Attribute(.externalStorage) track: Data` (12 bytes/punto: lat, lon, segundo), `destination?`.
-- `PointOfInterest` (solo elegidos o visitados): `@Attribute(.unique) key` (nombre + subcelda), `name`, `category?`, `latitude`, `longitude`, `visitedAt?`, relación inversa `routes`.
+- `PointOfInterest` (solo elegidos): `@Attribute(.unique) key` (nombre + subcelda), `name`, `category?`, `latitude`, `longitude`, relación inversa `routes`.
 
 Sin `#Unique` ni `#Index` (exigen iOS 18).
 
@@ -22,7 +22,7 @@ Sin `#Unique` ni `#Index` (exigen iOS 18).
 3. Búsqueda de POIs de MapKit alrededor del final de cada rumbo.
 4. Descartar POIs con una subcelda explorada a < ~100 m. Rumbo sin POI → «Zona sin explorar».
 5. Ruta ciclista con alternativas; elegir la de más celdas nuevas; válida si ida y vuelta ≈ pedido ±15 %. Si devuelve ruta de coche, usar a pie.
-6. Si faltan destinos: ajustar el rodeo con lo medido y probar los otros 6 rumbos, una sola vez.
+6. El rodeo se ajusta con lo medido en cada ruta. Si faltan destinos, se prueban los otros 6 rumbos, una sola vez.
 7. 3 tarjetas ordenadas por % de ruta nueva. Si salen menos, mostrarlas y sugerir más km.
 
 ~11–13 peticiones de media, 24 máximo (límite observado ~50/min).

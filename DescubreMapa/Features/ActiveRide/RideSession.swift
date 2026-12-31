@@ -51,7 +51,7 @@ final class RideSession {
         location.requestPermission()
     }
 
-    func start() {
+    func start(toward place: Place? = nil) {
         guard canRecord, !isRecording else { return }
         guard authorization == .authorizedWhenInUse || authorization == .authorizedAlways else {
             location.requestPermission()
@@ -60,6 +60,7 @@ final class RideSession {
         let now = Date()
         let newRide = RouteRecord(startedAt: now)
         context.insert(newRide)
+        newRide.destination = place.map(destination)
         ride = newRide
         track = Data()
         movingTime = 0
@@ -120,6 +121,26 @@ final class RideSession {
         let point = MKMapPoint(center)
         store.showTest(.synthetic(km: 5000, centerX: point.x, centerY: point.y,
                                   pointsPerMeter: MKMapPointsPerMeterAtLatitude(center.latitude)))
+    }
+
+    func currentLocation() async -> CLLocation? {
+        await location.current()
+    }
+
+    /// km/h según las salidas guardadas.
+    func averageSpeed() -> Double {
+        let rides = (try? context.fetch(FetchDescriptor<RouteRecord>())) ?? []
+        return DestinationPlanner.averageSpeed(of: rides.map { ($0.distance, $0.movingTime) })
+    }
+
+    private func destination(for place: Place) -> PointOfInterest {
+        let key = place.id
+        let saved = FetchDescriptor<PointOfInterest>(predicate: #Predicate { $0.key == key })
+        if let existing = try? context.fetch(saved).first { return existing }
+        let point = PointOfInterest(key: key, name: place.name, category: place.kind,
+                                    latitude: place.latitude, longitude: place.longitude)
+        context.insert(point)
+        return point
     }
 
     func distance(to place: Place) -> CLLocationDistance? {
